@@ -195,12 +195,12 @@ const tabs = computed(() => {
     {
       label: __('Integrations', null, 'FCRM'),
       items: [
-        {
-          label: __('Telephony'),
-          icon: PhoneIcon,
-          component: markRaw(TelephonyPage),
-          condition: () => isManager() || isTelephonyAgent(),
-        },
+        // {
+        //   label: __('Telephony'),
+        //   icon: PhoneIcon,
+        //   component: markRaw(TelephonyPage),
+        //   condition: () => isManager() || isTelephonyAgent(),
+        // },
         {
           label: __('WhatsApp'),
           icon: WhatsAppIcon,

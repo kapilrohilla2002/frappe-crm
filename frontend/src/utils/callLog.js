@@ -29,8 +29,8 @@ export function getCallLogDetail(row, log, columns = []) {
     }
   } else if (row === 'status') {
     return {
-      label: statusLabelMap[log.status],
-      color: statusColorMap[log.status],
+      label: statusLabelMap[log.status] ?? log.status ?? '',
+      color: statusColorMap[log.status] ?? 'gray',
     }
   } else if (['modified', 'creation'].includes(row)) {
     return {
@@ -70,6 +70,8 @@ export const statusLabelMap = {
   Ringing: __('Ringing'),
   'No Answer': __('Missed Call'),
   'In Progress': __('In Progress'),
+  Disconnected: __('Disconnected'),
+  Disposed: __('Disposed'),
 }
 
 export const statusColorMap = {
@@ -82,4 +84,6 @@ export const statusColorMap = {
   Ringing: 'gray',
   'No Answer': 'red',
   'In Progress': 'blue',
+  Disconnected: 'orange',
+  Disposed: 'gray',
 }

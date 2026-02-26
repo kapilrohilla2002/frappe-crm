@@ -86,6 +86,25 @@
         />
       </div>
       <SidebarLink
+        v-if="isActiveSession"
+        :label="isOnBreak ? __('End Break') : __('Start Break')"
+        :isCollapsed="isSidebarCollapsed"
+        @click="isOnBreak ? handleEndBreak() : (showBreakSelectionModal = true)"
+      >
+        <template #icon>
+          <FeatherIcon :name="isOnBreak ? 'play' : 'coffee'" class="h-4 w-4" />
+        </template>
+      </SidebarLink>
+      <SidebarLink
+        :label="isActiveSession ? __('End Session') : __('Initiate Session')"
+        :isCollapsed="isSidebarCollapsed"
+        @click="isActiveSession ? (showEndSessionConfirmModal = true) : showCampaignSelectionModal = true"
+      >
+        <template #icon>
+          <FeatherIcon :name="isActiveSession ? 'phone-off' : 'phone'" class="h-4 w-4" />
+        </template>
+      </SidebarLink>
+      <SidebarLink
         v-if="isOnboardingStepsCompleted"
         :label="__('Help')"
         :isCollapsed="isSidebarCollapsed"
@@ -133,6 +152,33 @@
       v-model="showIntermediateModal"
       :currentStep="currentStep"
     />
+    <EndSessionConfirmModal
+      v-if="showEndSessionConfirmModal"
+      v-model="showEndSessionConfirmModal"
+      @confirm="async () => {
+        try {
+          await closeSession()
+        } catch (e) {
+          toast.error(e?.messages?.[0] || __('Failed to end session'))
+        }
+      }"
+    />
+    <CampaignSelectionModal
+      v-if="showCampaignSelectionModal"
+      v-model="showCampaignSelectionModal"
+      @confirm="(campaign) => { startSession(campaign) }"
+    />
+    <BreakSelectionModal
+      v-if="showBreakSelectionModal"
+      v-model="showBreakSelectionModal"
+      @confirm="async (breakCode) => {
+        try {
+          await startBreak(breakCode)
+        } catch (e) {
+          toast.error(e?.messages?.[0] || __('Failed to start break'))
+        }
+      }"
+    />
   </div>
 </template>
 
@@ -156,10 +202,13 @@ import NoteIcon from '@/components/Icons/NoteIcon.vue'
 import TaskIcon from '@/components/Icons/TaskIcon.vue'
 import CalendarIcon from '@/components/Icons/CalendarIcon.vue'
 import PhoneIcon from '@/components/Icons/PhoneIcon.vue'
+import UndisposeCallsIcon from '@/components/Icons/UndisposeCallsIcon.vue'
 import CollapseSidebar from '@/components/Icons/CollapseSidebar.vue'
 import NotificationsIcon from '@/components/Icons/NotificationsIcon.vue'
 import HelpIcon from '@/components/Icons/HelpIcon.vue'
 import SidebarLink from '@/components/SidebarLink.vue'
+import EndSessionConfirmModal from '@/components/Modals/EndSessionConfirmModal.vue'
+import BreakSelectionModal from '@/components/Modals/BreakSelectionModal.vue'
 import Notifications from '@/components/Notifications.vue'
 import Settings from '@/components/Settings/Settings.vue'
 import { viewsStore } from '@/stores/views'
@@ -169,9 +218,11 @@ import {
 } from '@/stores/notifications'
 import { usersStore } from '@/stores/users'
 import { sessionStore } from '@/stores/session'
+import { storeToRefs } from 'pinia'
+import { smartfloSessionStore } from '@/stores/smartflo-session'
 import { showSettings, activeSettingsPage } from '@/composables/settings'
 import { showChangePasswordModal } from '@/composables/modals'
-import { FeatherIcon, call } from 'frappe-ui'
+import { FeatherIcon, call, toast } from 'frappe-ui'
 import {
   SignupBanner,
   TrialBanner,
@@ -186,6 +237,7 @@ import {
 import router from '@/router'
 import { useStorage } from '@vueuse/core'
 import { ref, reactive, computed, markRaw, onMounted } from 'vue'
+import CampaignSelectionModal from '../Modals/CampaignSelectionModal.vue'
 
 const { getPinnedViews, getPublicViews } = viewsStore()
 const { toggle: toggleNotificationPanel } = notificationsStore()
@@ -195,6 +247,22 @@ const isSidebarCollapsed = useStorage('isSidebarCollapsed', false)
 
 const isFCSite = ref(window.is_fc_site)
 const isDemoSite = ref(window.is_demo_site)
+
+const smartfloSession = smartfloSessionStore()
+const { isActiveSession, isOnBreak } = storeToRefs(smartfloSession)
+const { fetchSessionStatus, startSession, closeSession, startBreak, endBreak } = smartfloSession
+
+const showEndSessionConfirmModal = ref(false)
+const showCampaignSelectionModal = ref(false)
+const showBreakSelectionModal = ref(false)
+
+async function handleEndBreak() {
+  try {
+    await endBreak()
+  } catch (e) {
+    toast.error(e?.messages?.[0] || __('Failed to end break'))
+  }
+}
 
 const links = [
   {
@@ -242,6 +310,11 @@ const links = [
     icon: PhoneIcon,
     to: 'Call Logs',
   },
+  {
+    label: 'Undispose Calls',
+    icon: UndisposeCallsIcon,
+    to: 'Undispose Calls',
+  }
 ]
 
 const allViews = computed(() => {
@@ -306,6 +379,8 @@ function getIcon(routeName, icon) {
       return NoteIcon
     case 'Call Logs':
       return PhoneIcon
+    case 'Undispose Calls':
+      return UndisposeCallsIcon
     default:
       return PinIcon
   }
@@ -518,6 +593,8 @@ const steps = reactive([
 
 onMounted(async () => {
   await users.promise
+
+  await fetchSessionStatus()
 
   const filteredSteps = steps.filter((step) => {
     if (step.condition) {

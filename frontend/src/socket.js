@@ -1,6 +1,7 @@
 import { io } from 'socket.io-client'
 import { socketio_port } from '../../../../sites/common_site_config.json'
 import { getCachedListResource, getCachedResource } from 'frappe-ui'
+import { globalStore } from '@/stores/global'
 
 export function initSocket() {
   let host = window.location.hostname
@@ -21,6 +22,27 @@ export function initSocket() {
       if (resource) {
         resource.reload()
       }
+    }
+  })
+
+  socket.on('smartflo.call_connected', (data) => {
+    console.log("Call connected", data)
+    globalStore().showSmartfloCallPopup(data)
+  })
+
+  socket.on('smartflo.call_disconnected', (data) => {
+    console.log("Call disconnected", data)
+    globalStore().showSmartfloCallDisconnected(data)
+  })
+
+  socket.on('smartflo.call_disposed', (data) => {
+    console.log("Call disposed", data)
+    globalStore().showSmartfloCallDisposed(data)
+    if (data?.call_id) {
+      const cacheKey = ['call_log', data.call_id]
+      const resource =
+        getCachedResource(cacheKey) || getCachedListResource(cacheKey)
+      if (resource) resource.reload()
     }
   })
   return socket

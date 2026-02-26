@@ -117,6 +117,12 @@ const routes = [
     component: () => import('@/pages/InvalidPage.vue'),
   },
   {
+    alias: '/undispose-calls',
+    path: '/undispose-calls/view/:viewType?',
+    name: 'Undispose Calls',
+    component: () => import('@/pages/UndisposeCalls.vue'),
+  },
+  {
     path: '/not-permitted',
     name: 'Not Permitted',
     component: () => import('@/pages/NotPermitted.vue'),

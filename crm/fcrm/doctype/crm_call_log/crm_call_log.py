@@ -20,6 +20,10 @@ class CRMCallLog(Document):
 		from frappe.types import DF
 
 		caller: DF.Link | None
+		connect_raw: DF.JSON | None
+		disconnect_raw: DF.JSON | None
+		disposition: DF.Data | None
+		disposition_raw: DF.JSON | None
 		duration: DF.Duration | None
 		end_time: DF.Datetime | None
 		id: DF.Data | None
@@ -31,17 +35,7 @@ class CRMCallLog(Document):
 		reference_docname: DF.DynamicLink | None
 		reference_doctype: DF.Link | None
 		start_time: DF.Datetime | None
-		status: DF.Literal[
-			"Initiated",
-			"Ringing",
-			"In Progress",
-			"Completed",
-			"Failed",
-			"Busy",
-			"No Answer",
-			"Queued",
-			"Canceled",
-		]
+		status: DF.Literal["Initiated", "Ringing", "In Progress", "Disconnected", "Disposed", "Completed", "Failed", "Busy", "No Answer", "Queued", "Canceled"]
 		telephony_medium: DF.Literal["", "Manual", "Twilio", "Exotel"]
 		to: DF.Data
 		type: DF.Literal["Incoming", "Outgoing"]

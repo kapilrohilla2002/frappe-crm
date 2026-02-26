@@ -397,11 +397,11 @@ const tabs = computed(() => {
       label: __('Activity'),
       icon: ActivityIcon,
     },
-    {
-      name: 'Emails',
-      label: __('Emails'),
-      icon: EmailIcon,
-    },
+    // {
+    //   name: 'Emails',
+    //   label: __('Emails'),
+    //   icon: EmailIcon,
+    // },
     {
       name: 'Comments',
       label: __('Comments'),

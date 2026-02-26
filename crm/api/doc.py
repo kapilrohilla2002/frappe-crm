@@ -320,7 +320,11 @@ def get_data(
 
 	if default_filters:
 		default_filters = frappe.parse_json(default_filters)
-		filters.update(default_filters)
+		for k, v in default_filters.items():
+			if v is None:
+				filters.pop(k, None)
+			else:
+				filters[k] = v
 
 	is_default = True
 	data = []
