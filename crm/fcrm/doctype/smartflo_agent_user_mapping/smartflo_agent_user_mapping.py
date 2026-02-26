@@ -15,6 +15,8 @@ class smartflo_agent_user_mapping(Document):
 		from frappe.types import DF
 
 		agent_id: DF.Data
+		smartflo_email: DF.Data | None
+		smartflo_password: DF.Data | None
 		user: DF.Link
 	# end: auto-generated types
 

@@ -1,6 +1,6 @@
 import requests
 import frappe
-from smartflo_integration.api.authentication import (
+from crm.integrations.smartflo.authentication import (
 	get_or_generate_token_for_user,
 	regenerate_token_for_user,
 )

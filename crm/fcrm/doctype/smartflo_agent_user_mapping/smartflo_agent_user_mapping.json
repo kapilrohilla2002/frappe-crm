@@ -6,7 +6,9 @@
  "engine": "InnoDB",
  "field_order": [
   "agent_id",
-  "user"
+  "user",
+  "smartflo_email",
+  "smartflo_password"
  ],
  "fields": [
   {
@@ -23,13 +25,23 @@
    "label": "User",
    "options": "User",
    "reqd": 1
+  },
+  {
+   "fieldname": "smartflo_email",
+   "fieldtype": "Data",
+   "label": "smartflo email"
+  },
+  {
+   "fieldname": "smartflo_password",
+   "fieldtype": "Data",
+   "label": "smartflo password"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-02-24 12:42:50.124690",
- "modified_by": "Administrator",
+ "modified": "2026-02-26 17:10:39.125835",
+ "modified_by": "kapil.rohilla@carrum.co.in",
  "module": "FCRM",
  "name": "smartflo_agent_user_mapping",
  "owner": "Administrator",
