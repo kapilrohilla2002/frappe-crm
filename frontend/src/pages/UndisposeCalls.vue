@@ -12,7 +12,7 @@
     v-model:updatedPageCount="updatedPageCount"
     doctype="CRM Call Log"
     :filters="{
-      status: ['!=', 'Disposed'],
+      status: ['=', 'Disconnected'],
       telephony_medium: null,
     }"
     :options="{
