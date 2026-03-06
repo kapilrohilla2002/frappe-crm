@@ -8,109 +8,64 @@
       </Breadcrumbs>
     </template>
     <template v-if="!errorTitle" #right-header>
-      <CustomActions
-        v-if="document._actions?.length"
-        :actions="document._actions"
-      />
-      <CustomActions
-        v-if="document.actions?.length"
-        :actions="document.actions"
-      />
+      <CustomActions v-if="document._actions?.length" :actions="document._actions" />
+      <CustomActions v-if="document.actions?.length" :actions="document.actions" />
       <AssignTo v-model="assignees.data" doctype="CRM Lead" :docname="leadId" />
-      <Dropdown
-        v-if="doc && document.statuses"
-        :options="statuses"
-        placement="right"
-      >
+      <Dropdown v-if="doc && document.statuses" :options="statuses" placement="right">
         <template #default="{ open }">
-          <Button
-            v-if="doc.status"
-            :label="doc.status"
-            :iconRight="open ? 'chevron-up' : 'chevron-down'"
-          >
+          <Button v-if="doc.status" :label="doc.status" :iconRight="open ? 'chevron-up' : 'chevron-down'">
             <template #prefix>
               <IndicatorIcon :class="getLeadStatus(doc.status).color" />
             </template>
           </Button>
         </template>
       </Dropdown>
-      <Button
-        :label="__('Convert to deal')"
-        variant="solid"
-        @click="showConvertToDealModal = true"
-      />
+      <Button :label="__('Convert to deal')" variant="solid" @click="showConvertToDealModal = true" />
     </template>
   </LayoutHeader>
   <div v-if="doc.name" class="flex h-full overflow-hidden">
-    <Tabs
-      v-model="tabIndex"
-      :tabs="tabs"
-      class="flex flex-1 overflow-hidden flex-col [&_[role='tab']]:px-0 [&_[role='tablist']]:px-5 [&_[role='tablist']]:gap-7.5 [&_[role='tabpanel']:not([hidden])]:flex [&_[role='tabpanel']:not([hidden])]:grow"
-    >
+    <Tabs v-model="tabIndex" :tabs="tabs"
+      class="flex flex-1 overflow-hidden flex-col [&_[role='tab']]:px-0 [&_[role='tablist']]:px-5 [&_[role='tablist']]:gap-7.5 [&_[role='tabpanel']:not([hidden])]:flex [&_[role='tabpanel']:not([hidden])]:grow">
       <template #tab-panel>
-        <Activities
-          ref="activities"
-          doctype="CRM Lead"
-          :docname="leadId"
-          :tabs="tabs"
-          v-model:reload="reload"
-          v-model:tabIndex="tabIndex"
-          @beforeSave="beforeStatusChange"
-          @afterSave="reloadAssignees"
-        />
+        <Activities ref="activities" doctype="CRM Lead" :docname="leadId" :tabs="tabs" v-model:reload="reload"
+          v-model:tabIndex="tabIndex" @beforeSave="beforeStatusChange" @afterSave="reloadAssignees" />
       </template>
     </Tabs>
     <Resizer class="flex flex-col justify-between border-l" side="right">
-      <div
-        class="flex h-[45px] cursor-copy items-center border-b px-5 py-2.5 text-lg font-medium text-ink-gray-9"
-        @click="copyToClipboard(leadId)"
-      >
+      <div class="flex h-[45px] cursor-copy items-center border-b px-5 py-2.5 text-lg font-medium text-ink-gray-9"
+        @click="copyToClipboard(leadId)">
         {{ __(leadId) }}
       </div>
-      <FileUploader
-        @success="(file) => updateField('image', file.file_url)"
-        :validateFile="validateIsImageFile"
-      >
+      <FileUploader @success="(file) => updateField('image', file.file_url)" :validateFile="validateIsImageFile">
         <template #default="{ openFileSelector, error }">
           <div class="flex items-center justify-start gap-5 border-b p-5">
             <div class="group relative size-12">
-              <Avatar
-                size="3xl"
-                class="size-12"
-                :label="title"
-                :image="doc.image"
-              />
-              <component
-                :is="doc.image ? Dropdown : 'div'"
-                v-bind="
-                  doc.image
-                    ? {
-                        options: [
-                          {
-                            icon: 'upload',
-                            label: doc.image
-                              ? __('Change image')
-                              : __('Upload image'),
-                            onClick: openFileSelector,
-                          },
-                          {
-                            icon: 'trash-2',
-                            label: __('Remove image'),
-                            onClick: () => updateField('image', ''),
-                          },
-                        ],
-                      }
-                    : { onClick: openFileSelector }
-                "
-                class="!absolute bottom-0 left-0 right-0"
-              >
+              <Avatar size="3xl" class="size-12" :label="title" :image="doc.image" />
+              <component :is="doc.image ? Dropdown : 'div'" v-bind="doc.image
+                ? {
+                  options: [
+                    {
+                      icon: 'upload',
+                      label: doc.image
+                        ? __('Change image')
+                        : __('Upload image'),
+                      onClick: openFileSelector,
+                    },
+                    {
+                      icon: 'trash-2',
+                      label: __('Remove image'),
+                      onClick: () => updateField('image', ''),
+                    },
+                  ],
+                }
+                : { onClick: openFileSelector }
+                " class="!absolute bottom-0 left-0 right-0">
                 <div
                   class="z-1 absolute bottom-0.5 left-0 right-0.5 flex h-9 cursor-pointer items-center justify-center rounded-b-full bg-black bg-opacity-40 pt-3 opacity-0 duration-300 ease-in-out group-hover:opacity-100"
                   style="
                     -webkit-clip-path: inset(12px 0 0 0);
                     clip-path: inset(12px 0 0 0);
-                  "
-                >
+                  ">
                   <CameraIcon class="size-4 cursor-pointer text-white" />
                 </div>
               </component>
@@ -122,109 +77,50 @@
                 </div>
               </Tooltip>
               <div class="flex gap-1.5">
-                <Button
-                  v-if="callEnabled"
-                  :tooltip="__('Make a call')"
-                  :icon="PhoneIcon"
-                  @click="
-                    () =>
-                      doc.mobile_no
-                        ? makeCall(doc.mobile_no)
-                        : toast.error(__('No phone number set'))
-                  "
-                />
+                <Button :tooltip="__('Make a call')" :icon="PhoneIcon" :disabled="isDisabled" @click="
+                  () =>
+                    doc.mobile_no
+                      ? click2Call(doc.mobile_no)
+                      : toast.error(__('No phone number set'))
+                " />
 
-                <Button
-                  :tooltip="__('Send an email')"
-                  :icon="Email2Icon"
-                  @click="
-                    doc.email ? openEmailBox() : toast.error(__('No email set'))
-                  "
-                />
-                <Button
-                  :tooltip="__('Go to website')"
-                  :icon="LinkIcon"
-                  @click="
-                    doc.website
-                      ? openWebsite(doc.website)
-                      : toast.error(__('No website set'))
-                  "
-                />
+                <Button :tooltip="__('Send an email')" :icon="Email2Icon" @click="
+                  doc.email ? openEmailBox() : toast.error(__('No email set'))
+                  " />
+                <Button :tooltip="__('Go to website')" :icon="LinkIcon" @click="
+                  doc.website
+                    ? openWebsite(doc.website)
+                    : toast.error(__('No website set'))
+                  " />
 
-                <Button
-                  :tooltip="__('Attach a file')"
-                  :icon="AttachmentIcon"
-                  @click="showFilesUploader = true"
-                />
+                <Button :tooltip="__('Attach a file')" :icon="AttachmentIcon" @click="showFilesUploader = true" />
 
-                <Button
-                  v-if="canDelete"
-                  :tooltip="__('Delete')"
-                  variant="subtle"
-                  theme="red"
-                  icon="trash-2"
-                  @click="deleteLead"
-                />
+                <Button v-if="canDelete" :tooltip="__('Delete')" variant="subtle" theme="red" icon="trash-2"
+                  @click="deleteLead" />
               </div>
               <ErrorMessage :message="__(error)" />
             </div>
           </div>
         </template>
       </FileUploader>
-      <SLASection
-        v-if="doc.sla_status"
-        v-model="doc"
-        @updateField="updateField"
-      />
-      <div
-        v-if="sections.data"
-        class="flex flex-1 flex-col justify-between overflow-hidden"
-      >
-        <SidePanelLayout
-          :sections="sections.data"
-          doctype="CRM Lead"
-          :docname="leadId"
-          @reload="sections.reload"
-          @beforeFieldChange="beforeStatusChange"
-          @afterFieldChange="reloadAssignees"
-        />
+      <SLASection v-if="doc.sla_status" v-model="doc" @updateField="updateField" />
+      <div v-if="sections.data" class="flex flex-1 flex-col justify-between overflow-hidden">
+        <SidePanelLayout :sections="sections.data" doctype="CRM Lead" :docname="leadId" @reload="sections.reload"
+          @beforeFieldChange="beforeStatusChange" @afterFieldChange="reloadAssignees" />
       </div>
     </Resizer>
   </div>
-  <ErrorPage
-    v-else-if="errorTitle"
-    :errorTitle="errorTitle"
-    :errorMessage="errorMessage"
-  />
-  <ConvertToDealModal
-    v-if="showConvertToDealModal"
-    v-model="showConvertToDealModal"
-    :lead="doc"
-  />
-  <FilesUploader
-    v-model="showFilesUploader"
-    doctype="CRM Lead"
-    :docname="leadId"
-    @after="
-      () => {
-        activities?.all_activities?.reload()
-        changeTabTo('attachments')
-      }
-    "
-  />
-  <DeleteLinkedDocModal
-    v-if="showDeleteLinkedDocModal"
-    v-model="showDeleteLinkedDocModal"
-    :doctype="'CRM Lead'"
-    :docname="leadId"
-    name="Leads"
-  />
-  <LostReasonModal
-    v-if="showLostReasonModal"
-    v-model="showLostReasonModal"
-    doctype="CRM Lead"
-    :document="document"
-  />
+  <ErrorPage v-else-if="errorTitle" :errorTitle="errorTitle" :errorMessage="errorMessage" />
+  <ConvertToDealModal v-if="showConvertToDealModal" v-model="showConvertToDealModal" :lead="doc" />
+  <FilesUploader v-model="showFilesUploader" doctype="CRM Lead" :docname="leadId" @after="
+    () => {
+      activities?.all_activities?.reload()
+      changeTabTo('attachments')
+    }
+  " />
+  <DeleteLinkedDocModal v-if="showDeleteLinkedDocModal" v-model="showDeleteLinkedDocModal" :doctype="'CRM Lead'"
+    :docname="leadId" name="Leads" />
+  <LostReasonModal v-if="showLostReasonModal" v-model="showLostReasonModal" doctype="CRM Lead" :document="document" />
 </template>
 <script setup>
 import DeleteLinkedDocModal from '@/components/DeleteLinkedDocModal.vue'
@@ -266,7 +162,7 @@ import { globalStore } from '@/stores/global'
 import { statusesStore } from '@/stores/statuses'
 import { getMeta } from '@/stores/meta'
 import { useDocument } from '@/data/document'
-import { whatsappEnabled, callEnabled } from '@/composables/settings'
+import { whatsappEnabled } from '@/composables/settings'
 import {
   createResource,
   FileUploader,
@@ -483,6 +379,26 @@ function updateField(name, value) {
     },
   })
 }
+
+const isDisabled = ref(false)
+
+function click2Call(mobile_no) {
+  isDisabled.value = true;
+  const apiUrl = "crm.api.callmatic.click2Call"
+  const myApi = createResource({
+    url: apiUrl,
+    auto: true,
+    params: {
+      phone_number: mobile_no
+    }
+  })
+  setTimeout(() => {
+    toast.success("Call initiated")
+    isDisabled.value = false;
+  }, 5000);
+  console.log(myApi)
+}
+
 
 function deleteLead() {
   showDeleteLinkedDocModal.value = true
