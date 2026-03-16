@@ -41,6 +41,28 @@ class TestCRMLead(IntegrationTestCase):
 		self.assertEqual(lead.email, "john.doe@example.com")
 		self.assertEqual(lead.lead_name, "John Doe")
 
+	def test_custom_lead_naming_sequence(self):
+		"""New CRM Leads should use AAAA0001-style IDs and increment sequentially."""
+		lead1 = create_lead(
+			first_name="Seq",
+			last_name="One",
+			email="seq.one@example.com",
+			mobile_no="+1000000001",
+		)
+		self.assertRegex(lead1.name, r"^[A-Z]{4}\d{4}$")
+
+		lead2 = create_lead(
+			first_name="Seq",
+			last_name="Two",
+			email="seq.two@example.com",
+			mobile_no="+1000000002",
+		)
+		self.assertRegex(lead2.name, r"^[A-Z]{4}\d{4}$")
+
+		# Same prefix, number should increase by 1
+		self.assertEqual(lead1.name[:4], lead2.name[:4])
+		self.assertEqual(int(lead1.name[4:]) + 1, int(lead2.name[4:]))
+
 	def test_lead_name_with_salutation(self):
 		"""Test lead name generation with salutation"""
 		lead = create_lead(

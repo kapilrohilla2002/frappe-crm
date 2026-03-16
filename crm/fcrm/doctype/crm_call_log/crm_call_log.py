@@ -24,9 +24,11 @@ class CRMCallLog(Document):
 		disconnect_raw: DF.JSON | None
 		disposition: DF.Data | None
 		disposition_raw: DF.JSON | None
+		dummy_call_status: DF.Data | None
 		duration: DF.Duration | None
 		end_time: DF.Datetime | None
-		id: DF.Data | None
+		from_id: DF.Data | None
+		from_table: DF.Data | None
 		links: DF.Table[DynamicLink]
 		medium: DF.Data | None
 		note: DF.Link | None
@@ -36,8 +38,11 @@ class CRMCallLog(Document):
 		reference_doctype: DF.Link | None
 		start_time: DF.Datetime | None
 		status: DF.Literal["Initiated", "Ringing", "In Progress", "Disconnected", "Disposed", "Completed", "Failed", "Busy", "No Answer", "Queued", "Canceled"]
-		telephony_medium: DF.Literal["", "Manual", "Twilio", "Exotel"]
+		telephony_id: DF.Data | None
+		telephony_medium: DF.Literal["Tatatel", "Callmatic", "Manual", "Twilio", "Exotel"]
 		to: DF.Data
+		to_id: DF.Data | None
+		to_table: DF.Data | None
 		type: DF.Literal["Incoming", "Outgoing"]
 	# end: auto-generated types
 

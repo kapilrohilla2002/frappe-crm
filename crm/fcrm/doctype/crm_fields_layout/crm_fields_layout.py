@@ -1,6 +1,7 @@
 # Copyright (c) 2024, Frappe Technologies Pvt. Ltd. and contributors
 # For license information, please see license.txt
 
+import copy
 import json
 
 import frappe
@@ -26,19 +27,127 @@ class CRMFieldsLayout(Document):
 	pass
 
 
+# Persistent, non-configurable layout for CRM Lead Data tab (code-first)
+# Structure: Person details (two columns) + Document uploads (grid section)
+LEAD_DATA_FIELDS_LAYOUT = [
+	{
+		"name": "person_tab",
+		"label": "",
+		"sections": [
+			{
+				"label": "Person",
+				"name": "person_section",
+				"opened": True,
+				"columns": [
+					{
+						"name": "col_left",
+						"fields": [
+							"salutation",
+							"lead_name",
+							"uber_id",
+							"uber_id_status",
+							"mobile_no",
+						],
+					},
+					{
+						"name": "col_right",
+						"fields": [
+							"address",
+							"preferred_scheme",
+							"aadhar_no",
+							"driving_license_number",
+							"uber_rating",
+						],
+					},
+				],
+			},
+			{
+				"label": "Document uploads",
+				"name": "documents_section",
+				"opened": True,
+				"hideBorder": True,
+				"columns": [
+					{
+						"name": "col_documents",
+						"fields": [
+							"aadhaar_card_front",
+							"aadhaar_card_back",
+							"driving_license_front",
+							"driving_license_back",
+							"driver_partner_selfie",
+							"pancard_pic",
+							"bank_passbook_pic",
+							"current_address_proof",
+						],
+					},
+				],
+			},
+		],
+	},
+]
+
+# Persistent, non-configurable layout for CRM Lead side panel (code-first)
+LEAD_SIDEPANEL_LAYOUT = [
+	{
+		"label": "Details",
+		"name": "details_section",
+		"opened": True,
+		"columns": [
+			{
+				"name": "column_details",
+				"fields": [
+					"organization",
+					"website",
+					"territory",
+					"industry",
+					"job_title",
+					"source",
+					"lead_owner",
+				],
+			}
+		],
+	},
+	{
+		"label": "Person",
+		"name": "person_section",
+		"opened": True,
+		"columns": [
+			{
+				"name": "column_person",
+				"fields": ["salutation","name", "email", "mobile_no"],
+			}
+		],
+	},
+]
+
+
+def get_lead_data_fields_layout():
+	"""Return a deep copy so downstream code does not mutate the constant."""
+	return copy.deepcopy(LEAD_DATA_FIELDS_LAYOUT)
+
+
+def get_lead_sidepanel_layout():
+	"""Return a deep copy so downstream code does not mutate the constant."""
+	return copy.deepcopy(LEAD_SIDEPANEL_LAYOUT)
+
+
 @frappe.whitelist()
 def get_fields_layout(doctype: str, type: str, parent_doctype: str | None = None):
 	tabs = []
 	layout = None
 
-	if frappe.db.exists("CRM Fields Layout", {"dt": doctype, "type": type}):
-		layout = frappe.get_doc("CRM Fields Layout", {"dt": doctype, "type": type})
+	# Code-first: use persistent layout for CRM Lead Data Fields (non-configurable)
+	if doctype == "CRM Lead" and type == "Data Fields":
+		tabs = get_lead_data_fields_layout()
+	else:
+		if frappe.db.exists("CRM Fields Layout", {"dt": doctype, "type": type}):
+			layout = frappe.get_doc("CRM Fields Layout", {"dt": doctype, "type": type})
 
-	if layout and layout.layout:
-		tabs = json.loads(layout.layout)
+		if layout and layout.layout:
+			tabs = json.loads(layout.layout)
 
-	if not tabs and type != "Required Fields":
-		tabs = get_default_layout(doctype)
+		if not tabs and type != "Required Fields":
+			tabs = get_default_layout(doctype)
 
 	has_tabs = False
 	if isinstance(tabs, list) and len(tabs) > 0 and isinstance(tabs[0], dict):
@@ -111,14 +220,18 @@ def get_fields_layout(doctype: str, type: str, parent_doctype: str | None = None
 
 @frappe.whitelist()
 def get_sidepanel_sections(doctype: str):
-	if not frappe.db.exists("CRM Fields Layout", {"dt": doctype, "type": "Side Panel"}):
-		return []
-	layout = frappe.get_doc("CRM Fields Layout", {"dt": doctype, "type": "Side Panel"}).layout
+	# Code-first: use persistent layout for CRM Lead (non-configurable)
+	if doctype == "CRM Lead":
+		layout = get_lead_sidepanel_layout()
+	else:
+		if not frappe.db.exists("CRM Fields Layout", {"dt": doctype, "type": "Side Panel"}):
+			return []
+		layout = frappe.get_doc("CRM Fields Layout", {"dt": doctype, "type": "Side Panel"}).layout
 
-	if not layout:
-		return []
+		if not layout:
+			return []
 
-	layout = json.loads(layout)
+		layout = json.loads(layout)
 
 	not_allowed_fieldtypes = [
 		"Tab Break",
@@ -227,6 +340,13 @@ def get_field_obj(field):
 
 @frappe.whitelist()
 def save_fields_layout(doctype: str, type: str, layout: str):
+	# Non-configurable: do not save layout for CRM Lead Data Fields or Side Panel
+	if doctype == "CRM Lead" and type in ("Data Fields", "Side Panel"):
+		existing = frappe.db.get_value(
+			"CRM Fields Layout", {"dt": doctype, "type": type}, "layout"
+		)
+		return existing or "[]"
+
 	if frappe.db.exists("CRM Fields Layout", {"dt": doctype, "type": type}):
 		doc = frappe.get_doc("CRM Fields Layout", {"dt": doctype, "type": type})
 	else:

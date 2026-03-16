@@ -112,12 +112,16 @@ def endCallSession() -> str:
 	body = {
 		"startOrEnd": False,  # False = end session
 		"campaignId": campaign_id,
-		"logout": False,
+		"logout": True,
 	}
 	try:
 		execute_smartflo_api(api_config["url"], api_config["headers"], api_config["method"], body, user)
 	except Exception as e:
-		frappe.throw(frappe._(f"Failed to end call session: {getattr(e, 'message', str(e))}"))
+		err_text = str(getattr(e, "message", e) or "")
+		if "No active call session found" in err_text:
+			return "success"
+
+		frappe.throw(frappe._(f"Failed to end call session: {err_text}"))
 
 	# Update session(s) for this user and campaign to INACTIVE
 	frappe.db.sql(

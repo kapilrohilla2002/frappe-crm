@@ -469,8 +469,34 @@ function getParams() {
   const filters = (_view?.filters && JSON.parse(_view.filters)) || {}
   const order_by = _view?.order_by || 'modified desc'
   const group_by_field = _view?.group_by_field || 'owner'
-  const columns = _view?.columns || ''
-  const rows = _view?.rows || ''
+  let columns = _view?.columns || ''
+  let rows = _view?.rows || ''
+  if (props.options?.forceDefaultColumns) {
+    if (props.options?.defaultColumns?.length) {
+      columns =
+        typeof props.options.defaultColumns === 'string'
+          ? props.options.defaultColumns
+          : JSON.stringify(props.options.defaultColumns)
+    }
+    if (props.options?.defaultRows?.length) {
+      rows =
+        typeof props.options.defaultRows === 'string'
+          ? props.options.defaultRows
+          : JSON.stringify(props.options.defaultRows)
+    }
+  }
+  if (!columns && props.options?.defaultColumns?.length) {
+    columns =
+      typeof props.options.defaultColumns === 'string'
+        ? props.options.defaultColumns
+        : JSON.stringify(props.options.defaultColumns)
+  }
+  if (!rows && props.options?.defaultRows?.length) {
+    rows =
+      typeof props.options.defaultRows === 'string'
+        ? props.options.defaultRows
+        : JSON.stringify(props.options.defaultRows)
+  }
   const column_field = _view?.column_field || 'status'
   const title_field = _view?.title_field || ''
   const kanban_columns = _view?.kanban_columns || ''

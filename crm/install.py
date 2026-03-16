@@ -201,8 +201,8 @@ def add_default_fields_layout(force=False):
 
 	data_fields_layouts = {
 		"CRM Lead-Data Fields": {
-			"doctype": "CRM Lead",
-			"layout": '[{"label": "Details", "name": "details_section", "opened": true, "columns": [{"name": "column_ZgLG", "fields": ["organization", "industry", "lead_owner"]}, {"name": "column_TbYq", "fields": ["website", "job_title"]}, {"name": "column_OKSX", "fields": ["territory", "source"]}]}, {"label": "Person", "name": "person_section", "opened": true, "columns": [{"name": "column_6c5g", "fields": ["salutation", "email"]}, {"name": "column_1n7Q", "fields": ["first_name", "mobile_no"]}, {"name": "column_cT6C", "fields": ["last_name"]}]}]',
+    		"doctype": "CRM Lead",
+    		"layout": '[{"label": "Details", "name": "details_section", "opened": true, "columns": [{"name": "col_1", "fields": ["organization", "industry", "lead_owner"]}, {"name": "col_2", "fields": ["website", "territory", "source"]}]}, {"label": "Person", "name": "person_section", "opened": true, "columns": [{"name": "col_left", "fields": ["salutation", "lead_name", "uber_id", "uber_id_status", "mobile_no", "aadhar_no", "driving_license_number", "uber_rating"]}, {"name": "col_right", "fields": ["address", "preferred_scheme", "aadhaar_card_front", "aadhaar_card_back", "driving_license_front", "driving_license_back", "driver_partner_selfie", "pancard_pic", "bank_passbook_pic", "current_address_proof"]}]}]',
 		},
 		"CRM Deal-Data Fields": {
 			"doctype": "CRM Deal",

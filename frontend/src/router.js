@@ -85,6 +85,24 @@ const routes = [
     component: () => import('@/pages/CallLogs.vue'),
   },
   {
+    alias: '/follow-ups',
+    path: '/follow-ups/view/:viewType?',
+    name: 'Follow ups',
+    component: () => import('@/pages/FollowUps.vue'),
+  },
+  {
+    alias: '/scheduled-Walk-In',
+    path: '/scheduled-walk-in/view/:viewType?',
+    name: 'Scheduled Walk-In',
+    component: () => import('@/pages/WalkIn.vue'),
+  },
+  {
+    alias: '/hub-visit',
+    path: '/hub-visit/view/:viewType?',
+    name: 'Hub Visit',
+    component: () => import('@/pages/HubVisit.vue'),
+  },
+  {
     path: '/calendar',
     name: 'Calendar',
     component: () => import('@/pages/Calendar.vue'),
@@ -112,11 +130,6 @@ const routes = [
     component: () => import('@/pages/Welcome.vue'),
   },
   {
-    path: '/:invalidpath',
-    name: 'Invalid Page',
-    component: () => import('@/pages/InvalidPage.vue'),
-  },
-  {
     alias: '/undispose-calls',
     path: '/undispose-calls/view/:viewType?',
     name: 'Undispose Calls',
@@ -126,6 +139,11 @@ const routes = [
     path: '/not-permitted',
     name: 'Not Permitted',
     component: () => import('@/pages/NotPermitted.vue'),
+  },
+  {
+    path: '/:invalidpath',
+    name: 'Invalid Page',
+    component: () => import('@/pages/InvalidPage.vue'),
   },
 ]
 

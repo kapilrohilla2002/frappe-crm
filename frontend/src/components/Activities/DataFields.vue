@@ -13,7 +13,7 @@
     </div>
     <div class="flex gap-1">
       <Button
-        v-if="isManager() && !isMobileView"
+        v-if="isManager() && !isMobileView && doctype !== 'CRM Lead'"
         :tooltip="__('Edit fields layout')"
         :icon="EditIcon"
         @click="showDataFieldsModal = true"

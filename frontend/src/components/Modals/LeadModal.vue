@@ -131,10 +131,6 @@ async function createNewLead() {
     {
       validate() {
         error.value = null
-        if (!lead.doc.first_name) {
-          error.value = __('First name is mandatory')
-          return error.value
-        }
         if (lead.doc.annual_revenue) {
           if (typeof lead.doc.annual_revenue === 'string') {
             lead.doc.annual_revenue = lead.doc.annual_revenue.replace(/,/g, '')
@@ -148,10 +144,6 @@ async function createNewLead() {
           isNaN(lead.doc.mobile_no.replace(/[-+() ]/g, ''))
         ) {
           error.value = __('Mobile no should be a number')
-          return error.value
-        }
-        if (lead.doc.email && !lead.doc.email.includes('@')) {
-          error.value = __('Invalid email address')
           return error.value
         }
         if (!lead.doc.status) {

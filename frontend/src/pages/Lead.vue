@@ -328,11 +328,11 @@ const tabs = computed(() => {
       label: __('Notes'),
       icon: NoteIcon,
     },
-    // {
-    //   name: 'Attachments',
-    //   label: __('Attachments'),
-    //   icon: AttachmentIcon,
-    // },
+    {
+      name: 'Attachments',
+      label: __('Attachments'),
+      icon: AttachmentIcon,
+    },
     {
       name: 'WhatsApp',
       label: __('WhatsApp'),

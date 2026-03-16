@@ -11,32 +11,47 @@
  "engine": "InnoDB",
  "field_order": [
   "details",
-  "organization",
-  "website",
-  "territory",
-  "industry",
-  "job_title",
-  "source",
-  "lead_owner",
+  "lead_type",
+  "hub_id",
   "person_tab",
   "salutation",
-  "first_name",
   "last_name",
   "email",
+  "uber_id_status",
   "mobile_no",
+  "aadhar_no",
+  "driving_license_number",
+  "uber_rating",
+  "address",
+  "preferred_scheme",
+  "section_break_ylpa",
+  "aadhaar_card_front",
+  "aadhaar_card_back",
+  "driving_license_front",
+  "driving_license_back",
+  "driver_partner_selfie",
+  "pancard_pic",
+  "bank_passbook_pic",
+  "current_address_proof",
   "organization_tab",
   "section_break_uixv",
   "naming_series",
-  "lead_name",
-  "middle_name",
   "gender",
   "phone",
+  "follow_up_time",
+  "walk_in_scheduled_by",
+  "gate_ticket_no",
+  "gate_ticket_status",
   "column_break_dbsv",
   "status",
-  "no_of_employees",
-  "annual_revenue",
   "image",
-  "converted",
+  "walk_in_status",
+  "follow_up_status",
+  "walk_in_date",
+  "walk_in_time",
+  "follow_up_date",
+  "followup_scheduled_by",
+  "total_paid_amount",
   "products_tab",
   "products",
   "section_break_ggwh",
@@ -69,7 +84,8 @@
   "facebook_form_id",
   "lost_details_tab",
   "lost_reason",
-  "lost_notes"
+  "lost_notes",
+  "converted"
  ],
  "fields": [
   {
@@ -86,20 +102,9 @@
    "options": "Salutation"
   },
   {
-   "fieldname": "first_name",
-   "fieldtype": "Data",
-   "label": "First name",
-   "reqd": 1
-  },
-  {
-   "fieldname": "middle_name",
-   "fieldtype": "Data",
-   "label": "Middle name"
-  },
-  {
    "fieldname": "last_name",
    "fieldtype": "Data",
-   "label": "Last name"
+   "label": "Name"
   },
   {
    "fieldname": "gender",
@@ -120,20 +125,15 @@
   {
    "fieldname": "email",
    "fieldtype": "Data",
-   "label": "Email",
+   "label": "Uber id",
    "options": "Email",
    "search_index": 1
   },
   {
-   "fieldname": "website",
-   "fieldtype": "Data",
-   "label": "Website"
-  },
-  {
    "fieldname": "mobile_no",
    "fieldtype": "Data",
-   "label": "Mobile no",
-   "options": "Phone"
+   "label": "mobile_no",
+   "reqd": 1
   },
   {
    "fieldname": "phone",
@@ -150,35 +150,6 @@
    "fieldtype": "Column Break"
   },
   {
-   "fieldname": "no_of_employees",
-   "fieldtype": "Select",
-   "label": "No. of employees",
-   "options": "1-10\n11-50\n51-200\n201-500\n501-1000\n1000+"
-  },
-  {
-   "fieldname": "annual_revenue",
-   "fieldtype": "Currency",
-   "label": "Annual revenue"
-  },
-  {
-   "fieldname": "lead_owner",
-   "fieldtype": "Link",
-   "label": "Lead owner",
-   "options": "User"
-  },
-  {
-   "fieldname": "source",
-   "fieldtype": "Link",
-   "label": "Source",
-   "options": "CRM Lead Source"
-  },
-  {
-   "fieldname": "industry",
-   "fieldtype": "Link",
-   "label": "Industry",
-   "options": "CRM Industry"
-  },
-  {
    "fieldname": "image",
    "fieldtype": "Attach Image",
    "hidden": 1,
@@ -186,34 +157,10 @@
    "print_hide": 1
   },
   {
-   "fieldname": "lead_name",
-   "fieldtype": "Data",
-   "label": "Full name",
-   "search_index": 1
-  },
-  {
-   "fieldname": "job_title",
-   "fieldtype": "Data",
-   "label": "Job title"
-  },
-  {
    "fieldname": "organization_tab",
    "fieldtype": "Tab Break",
    "label": "Others",
    "read_only": 1
-  },
-  {
-   "fieldname": "organization",
-   "fieldtype": "Data",
-   "label": "Organization"
-  },
-  {
-   "default": "0",
-   "fieldname": "converted",
-   "fieldtype": "Check",
-   "in_list_view": 1,
-   "in_standard_filter": 1,
-   "label": "Converted"
   },
   {
    "fieldname": "person_tab",
@@ -287,12 +234,6 @@
    "fieldtype": "Link",
    "label": "Communication status",
    "options": "CRM Communication Status"
-  },
-  {
-   "fieldname": "territory",
-   "fieldtype": "Link",
-   "label": "Territory",
-   "options": "CRM Territory"
   },
   {
    "fieldname": "log_tab",
@@ -411,14 +352,172 @@
    "fieldtype": "Text",
    "label": "Lost Notes",
    "mandatory_depends_on": "eval: doc.lost_reason == \"Other\""
+  },
+  {
+   "fieldname": "uber_id_status",
+   "fieldtype": "Data",
+   "label": "Uber Id Status",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "aadhar_no",
+   "fieldtype": "Data",
+   "label": "Aadhar No"
+  },
+  {
+   "fieldname": "driving_license_number",
+   "fieldtype": "Data",
+   "label": "Driving License Number"
+  },
+  {
+   "fieldname": "uber_rating",
+   "fieldtype": "Data",
+   "label": "Uber Rating"
+  },
+  {
+   "fieldname": "address",
+   "fieldtype": "Data",
+   "label": "Address"
+  },
+  {
+   "fieldname": "preferred_scheme",
+   "fieldtype": "Data",
+   "label": "Preferred Scheme"
+  },
+  {
+   "fieldname": "aadhaar_card_front",
+   "fieldtype": "Attach",
+   "label": "Aadhaar card front"
+  },
+  {
+   "fieldname": "aadhaar_card_back",
+   "fieldtype": "Attach",
+   "label": "Aadhaar card back"
+  },
+  {
+   "fieldname": "driving_license_front",
+   "fieldtype": "Attach",
+   "label": "Driving License Front"
+  },
+  {
+   "fieldname": "driving_license_back",
+   "fieldtype": "Attach",
+   "label": "Driving License Back"
+  },
+  {
+   "fieldname": "driver_partner_selfie",
+   "fieldtype": "Attach Image",
+   "label": "Driver Partner Selfie"
+  },
+  {
+   "fieldname": "pancard_pic",
+   "fieldtype": "Attach",
+   "label": "Pancard Pic"
+  },
+  {
+   "fieldname": "bank_passbook_pic",
+   "fieldtype": "Attach",
+   "label": "Bank passbook pic"
+  },
+  {
+   "fieldname": "current_address_proof",
+   "fieldtype": "Attach",
+   "label": "Current address proof"
+  },
+  {
+   "fieldname": "section_break_ylpa",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "NOT_SCHEDULED",
+   "fieldname": "walk_in_status",
+   "fieldtype": "Select",
+   "label": "Walk in status",
+   "options": "NOT_SCHEDULED\nSCHEDULED\nVISITED"
+  },
+  {
+   "default": "NOT_SET",
+   "fieldname": "follow_up_status",
+   "fieldtype": "Select",
+   "label": "Follow up status",
+   "options": "NOT_SET\nPENDING\nDONE"
+  },
+  {
+   "fieldname": "walk_in_date",
+   "fieldtype": "Date",
+   "label": "Walk In Date"
+  },
+  {
+   "fieldname": "walk_in_time",
+   "fieldtype": "Time",
+   "label": "Walk In Time"
+  },
+  {
+   "fieldname": "follow_up_date",
+   "fieldtype": "Date",
+   "label": "Follow up Date"
+  },
+  {
+   "fieldname": "follow_up_time",
+   "fieldtype": "Time",
+   "label": "Follow up Time"
+  },
+  {
+   "fieldname": "walk_in_scheduled_by",
+   "fieldtype": "Link",
+   "label": "Walk in scheduled by",
+   "options": "User"
+  },
+  {
+   "fieldname": "followup_scheduled_by",
+   "fieldtype": "Link",
+   "label": "Followup scheduled by",
+   "options": "User"
+  },
+  {
+   "fieldname": "gate_ticket_no",
+   "fieldtype": "Data",
+   "label": "Gate Ticket No"
+  },
+  {
+   "fieldname": "gate_ticket_status",
+   "fieldtype": "Select",
+   "label": "Gate Ticket Status",
+   "options": "PENDING\nConverted\nInterested- Think & Say\nInterested- Deposit Issue\nLeft without any update\nNot Interested\nRejected- Uber ID Blocked\nRejected- Document Not Available\nRejected- Driver has LLR\nRejected- BGC Failed\nRejected- Outside Geofence\nRejected- Negative Area\nRejected- Test Drive Fail\nRejected- Bad Bedts\nRejected- Over Age"
+  },
+  {
+   "fieldname": "total_paid_amount",
+   "fieldtype": "Data",
+   "label": "Total paid amount",
+   "read_only": 1
+  },
+  {
+   "default": "LEAD",
+   "fieldname": "lead_type",
+   "fieldtype": "Select",
+   "label": "Lead Type",
+   "options": "DRIVER\nLEAD"
+  },
+  {
+   "fieldname": "hub_id",
+   "fieldtype": "Data",
+   "label": "Hub ID"
+  },
+  {
+   "default": "0",
+   "fieldname": "converted",
+   "fieldtype": "Check",
+   "hidden": 1,
+   "label": "Converted",
+   "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-02-05 17:02:50.942242",
- "modified_by": "shariq@frappe.io",
+ "modified": "2026-03-15 23:03:41.811513",
+ "modified_by": "Administrator",
  "module": "FCRM",
  "name": "CRM Lead",
  "naming_rule": "By \"Naming Series\" field",
@@ -468,6 +567,6 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "title_field": "lead_name",
+ "title_field": "naming_series",
  "track_changes": 1
 }
