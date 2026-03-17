@@ -136,7 +136,9 @@ class CRMLead(Document):
 		address: DF.Data | None
 		bank_passbook_pic: DF.Attach | None
 		communication_status: DF.Link | None
+		converted: DF.Check
 		current_address_proof: DF.Attach | None
+		document_status: DF.Literal["PENDING", "PARTIAL", "DONE"]
 		driver_partner_selfie: DF.AttachImage | None
 		driving_license_back: DF.Attach | None
 		driving_license_front: DF.Attach | None
@@ -155,9 +157,11 @@ class CRMLead(Document):
 		gender: DF.Link | None
 		hub_id: DF.Data | None
 		image: DF.AttachImage | None
-		last_name: DF.Data | None
+		last_call_date: DF.Date | None
 		last_responded_on: DF.Datetime | None
 		last_response_time: DF.Duration | None
+		lead_name: DF.Data | None
+		lead_owner: DF.Link | None
 		lead_type: DF.Literal["DRIVER", "LEAD"]
 		lost_notes: DF.Text | None
 		lost_reason: DF.Link | None
@@ -177,8 +181,9 @@ class CRMLead(Document):
 		status: DF.Link
 		status_change_log: DF.Table[CRMStatusChangeLog]
 		total: DF.Currency
-		total_paid_amount: DF.Data | None
-		uber_id_status: DF.Data | None
+		total_paid_amount: DF.Currency
+		uber_id: DF.Data | None
+		uber_id_status: DF.Literal["PENDING", "BLOCKED", "DONE"]
 		uber_rating: DF.Data | None
 		walk_in_date: DF.Date | None
 		walk_in_scheduled_by: DF.Link | None
@@ -285,7 +290,7 @@ class CRMLead(Document):
 		contact.update(
 			{
 				"first_name": getattr(self, "first_name", None) or getattr(self, "lead_name", None) or "Unnamed",
-				"last_name": getattr(self, "last_name", None),
+				"last_name": getattr(self, "lead_name", None),
 				"salutation": getattr(self, "salutation", None),
 				"gender": getattr(self, "gender", None),
 				"designation": getattr(self, "job_title", None),
@@ -340,7 +345,7 @@ class CRMLead(Document):
 		updates = {
 			"salutation": contact.salutation,
 			"first_name": contact.first_name,
-			"last_name": contact.last_name,
+			"lead_name": contact.last_name,
 			"email": contact.email_id,
 			"mobile_no": contact.mobile_no,
 		}
@@ -489,16 +494,9 @@ class CRMLead(Document):
 	def default_list_data():
 		columns = [
 			{
-				"label": "Name",
+				"label": "Lead ID",
 				"type": "Data",
-				"key": "lead_name",
-				"width": "12rem",
-			},
-			{
-				"label": "Organization",
-				"type": "Link",
-				"key": "organization",
-				"options": "CRM Organization",
+				"key": "name",
 				"width": "10rem",
 			},
 			{
@@ -508,46 +506,52 @@ class CRMLead(Document):
 				"width": "8rem",
 			},
 			{
-				"label": "Email",
-				"type": "Data",
-				"key": "email",
-				"width": "12rem",
+				"label": "Last Call Date",
+				"type": "Date",
+				"key": "last_call_date",
+				"width": "8rem",
 			},
 			{
-				"label": "Mobile no",
-				"type": "Data",
-				"key": "mobile_no",
-				"width": "11rem",
+				"label": "Last Call Time",
+				"type": "Time",
+				"key": "last_call_time",
+				"width": "8rem",
 			},
 			{
-				"label": "Assigned to",
-				"type": "Text",
-				"key": "_assign",
+				"label": "Amount Paid",
+				"type": "Data",
+				"key": "total_paid_amount",
+				"width": "8rem",
+			},
+			{
+				"label": "Document Status",
+				"type": "Select",
+				"key": "document_status",
 				"width": "10rem",
 			},
 			{
-				"label": "Last modified",
-				"type": "Datetime",
-				"key": "modified",
-				"width": "8rem",
+				"label": "Uber ID Status",
+				"type": "Data",
+				"key": "uber_id_status",
+				"width": "10rem",
+			},
+			{
+				"label": "TC Name",
+				"type": "Link",
+				"key": "lead_owner",
+				"options": "User",
+				"width": "10rem",
 			},
 		]
 		rows = [
 			"name",
-			"lead_name",
-			"organization",
 			"status",
-			"email",
-			"mobile_no",
+			"last_call_date",
+			"last_call_time",
+			"total_paid_amount",
+			"document_status",
+			"uber_id_status",
 			"lead_owner",
-			"first_name",
-			"sla_status",
-			"response_by",
-			"first_response_time",
-			"first_responded_on",
-			"modified",
-			"_assign",
-			"image",
 		]
 		return {"columns": columns, "rows": rows}
 

@@ -26,6 +26,9 @@
     :filters="{ converted: 0 }"
     :options="{
       allowedViews: ['list', 'group_by', 'kanban'],
+      forceDefaultColumns: true,
+      defaultColumns: leadListColumns,
+      defaultRows: leadListRows,
     }"
   />
   <KanbanView
@@ -315,6 +318,28 @@ const { getLeadStatus } = statusesStore()
 
 const route = useRoute()
 
+// Limited columns for lead list (Lead ID, Status, Last Call Date, Last Call Time, Amount Paid, Document Status, Uber ID Status, TC Name)
+const leadListColumns = [
+  { label: 'Lead ID', type: 'Data', key: 'name', width: '10rem' },
+  { label: 'Status', type: 'Select', key: 'status', width: '8rem' },
+  { label: 'Last Call Date', type: 'Date', key: 'last_call_date', width: '8rem' },
+  { label: 'Last Call Time', type: 'Time', key: 'last_call_time', width: '8rem' },
+  { label: 'Amount Paid', type: 'Data', key: 'total_paid_amount', width: '8rem' },
+  { label: 'Document Status', type: 'Select', key: 'document_status', width: '10rem' },
+  { label: 'Uber ID Status', type: 'Data', key: 'uber_id_status', width: '10rem' },
+  { label: 'TC Name', type: 'Link', key: 'lead_owner', options: 'User', width: '10rem' },
+]
+const leadListRows = [
+  'name',
+  'status',
+  'last_call_date',
+  'last_call_time',
+  'total_paid_amount',
+  'document_status',
+  'uber_id_status',
+  'lead_owner',
+]
+
 const leadsListView = ref(null)
 const showLeadModal = ref(false)
 
@@ -432,6 +457,10 @@ function parseRows(rows, columns = []) {
         !['modified', 'creation'].includes(row)
       ) {
         _rows[row] = formatDate(lead[row], '', true, fieldType == 'Datetime')
+      }
+
+      if (fieldType && fieldType == 'Time' && lead[row]) {
+        _rows[row] = formatDate(lead[row], '', false, true)
       }
 
       if (fieldType && fieldType == 'Currency') {

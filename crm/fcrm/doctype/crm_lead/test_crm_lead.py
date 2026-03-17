@@ -30,22 +30,21 @@ class TestCRMLead(IntegrationTestCase):
 		"""Test creating a lead with first name"""
 		lead = create_lead(
 			first_name="John",
-			last_name="Doe",
+			lead_name="Doe",
 			email="john.doe@example.com",
 			mobile_no="+1234567890",
 		)
 
 		self.assertTrue(lead.name)
 		self.assertEqual(lead.first_name, "John")
-		self.assertEqual(lead.last_name, "Doe")
+		self.assertEqual(lead.lead_name, "Doe")
 		self.assertEqual(lead.email, "john.doe@example.com")
-		self.assertEqual(lead.lead_name, "John Doe")
 
 	def test_custom_lead_naming_sequence(self):
 		"""New CRM Leads should use AAAA0001-style IDs and increment sequentially."""
 		lead1 = create_lead(
 			first_name="Seq",
-			last_name="One",
+			lead_name="One",
 			email="seq.one@example.com",
 			mobile_no="+1000000001",
 		)
@@ -53,7 +52,7 @@ class TestCRMLead(IntegrationTestCase):
 
 		lead2 = create_lead(
 			first_name="Seq",
-			last_name="Two",
+			lead_name="Two",
 			email="seq.two@example.com",
 			mobile_no="+1000000002",
 		)
@@ -69,14 +68,13 @@ class TestCRMLead(IntegrationTestCase):
 			salutation="Mr",
 			first_name="James",
 			middle_name="Robert",
-			last_name="Smith",
+			lead_name="Smith",
 			email="james.smith@example.com",
 		)
 
-		self.assertEqual(lead.lead_name, "Mr James Robert Smith")
 		self.assertEqual(lead.first_name, "James")
 		self.assertEqual(lead.middle_name, "Robert")
-		self.assertEqual(lead.last_name, "Smith")
+		self.assertEqual(lead.lead_name, "Smith")
 
 	def test_invalid_email_validation(self):
 		"""Test that invalid email raises validation error"""
@@ -150,7 +148,7 @@ class TestCRMLead(IntegrationTestCase):
 		# Create a lead without owner
 		lead = create_lead(
 			first_name="Owner",
-			last_name="Test",
+			lead_name="Test",
 			email="ownertest@example.com",
 		)
 
@@ -218,7 +216,7 @@ class TestCRMLead(IntegrationTestCase):
 		"""Test creating a lead with lead owner assigns agent on insert"""
 		lead = create_lead(
 			first_name="Owned",
-			last_name="Lead",
+			lead_name="Lead",
 			email="ownedlead@example.com",
 			lead_owner="Administrator",
 		)
@@ -234,7 +232,7 @@ class TestCRMLead(IntegrationTestCase):
 		"""Test creating a contact from lead data"""
 		lead = create_lead(
 			first_name="Michael",
-			last_name="Jordan",
+			lead_name="Jordan",
 			email="mj@bulls.com",
 			mobile_no="+1234567890",
 			phone="+0987654321",
@@ -258,7 +256,7 @@ class TestCRMLead(IntegrationTestCase):
 		"""Test creating an organization from lead data"""
 		lead = create_lead(
 			first_name="Steve",
-			last_name="Jobs",
+			lead_name="Jobs",
 			email="steve@apple.com",
 			organization="Apple Inc",
 			website="https://apple.com",
@@ -278,7 +276,7 @@ class TestCRMLead(IntegrationTestCase):
 		# Create first lead with organization
 		lead1 = create_lead(
 			first_name="Person",
-			last_name="One",
+			lead_name="One",
 			email="person1@example.com",
 			organization="Existing Corp",
 		)
@@ -287,7 +285,7 @@ class TestCRMLead(IntegrationTestCase):
 		# Create second lead with same organization
 		lead2 = create_lead(
 			first_name="Person",
-			last_name="Two",
+			lead_name="Two",
 			email="person2@example.com",
 			organization="Existing Corp",
 		)
@@ -300,7 +298,7 @@ class TestCRMLead(IntegrationTestCase):
 		"""Test checking if contact already exists with same email"""
 		lead1 = create_lead(
 			first_name="John",
-			last_name="Existing",
+			lead_name="Existing",
 			email="existing@example.com",
 			mobile_no="+1111111111",
 		)
@@ -308,7 +306,7 @@ class TestCRMLead(IntegrationTestCase):
 
 		lead2 = create_lead(
 			first_name="Jane",
-			last_name="Duplicate",
+			lead_name="Duplicate",
 			email="existing@example.com",
 			mobile_no="+2222222222",
 		)
@@ -322,7 +320,7 @@ class TestCRMLead(IntegrationTestCase):
 		"""Test converting a lead to a deal with new contact and organization"""
 		lead = create_lead(
 			first_name="Deal",
-			last_name="Maker",
+			lead_name="Maker",
 			email="dealmaker@example.com",
 			mobile_no="+1234567890",
 			organization="Deal Corp",
@@ -404,7 +402,7 @@ class TestCRMLead(IntegrationTestCase):
 		"""Test convert_to_deal API function"""
 		lead = create_lead(
 			first_name="API",
-			last_name="Test",
+			lead_name="Test",
 			email="apitest@example.com",
 			mobile_no="+5555555555",
 			organization="API Test Corp",
@@ -462,7 +460,7 @@ class TestCRMLead(IntegrationTestCase):
 		# Create lead
 		lead = create_lead(
 			first_name="API",
-			last_name="Lead",
+			lead_name="Lead",
 			email="apilead@example.com",
 			organization="Should Be Replaced",
 		)
@@ -489,7 +487,7 @@ class TestCRMLead(IntegrationTestCase):
 		"""Test that relevant lead fields are copied to deal during conversion"""
 		lead = create_lead(
 			first_name="Copy",
-			last_name="Test",
+			lead_name="Test",
 			email="copytest@example.com",
 			mobile_no="+9999999999",
 			organization="Copy Test Inc",

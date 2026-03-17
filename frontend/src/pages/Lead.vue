@@ -73,7 +73,7 @@
             <div class="flex flex-col gap-2.5 truncate">
               <Tooltip :text="doc.lead_name || __('Set first name')">
                 <div class="truncate text-2xl font-medium text-ink-gray-9">
-                  {{ title }}
+                  {{ doc.lead_name }}
                 </div>
               </Tooltip>
               <div class="flex gap-1.5">
@@ -205,7 +205,8 @@ const showFilesUploader = ref(false)
 const { triggerOnChange, assignees, permissions, document, scripts, error } =
   useDocument('CRM Lead', props.leadId)
 
-const canDelete = computed(() => permissions.data?.permissions?.delete || false)
+// const canDelete = computed(() => permissions.data?.permissions?.delete || false)
+const canDelete = false;
 
 const doc = computed(() => document.doc || {})
 
@@ -264,7 +265,7 @@ const breadcrumbs = computed(() => {
   }
 
   items.push({
-    label: title.value,
+    label: props.leadId,
     route: { name: 'Lead', params: { leadId: props.leadId } },
   })
   return items

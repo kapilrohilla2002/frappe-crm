@@ -13,10 +13,11 @@
   "details",
   "lead_type",
   "hub_id",
+  "lead_owner",
   "person_tab",
   "salutation",
-  "last_name",
-  "email",
+  "lead_name",
+  "uber_id",
   "uber_id_status",
   "mobile_no",
   "aadhar_no",
@@ -33,6 +34,7 @@
   "pancard_pic",
   "bank_passbook_pic",
   "current_address_proof",
+  "email",
   "organization_tab",
   "section_break_uixv",
   "naming_series",
@@ -42,6 +44,7 @@
   "walk_in_scheduled_by",
   "gate_ticket_no",
   "gate_ticket_status",
+  "document_status",
   "column_break_dbsv",
   "status",
   "image",
@@ -52,6 +55,7 @@
   "follow_up_date",
   "followup_scheduled_by",
   "total_paid_amount",
+  "last_call_date",
   "products_tab",
   "products",
   "section_break_ggwh",
@@ -102,11 +106,6 @@
    "options": "Salutation"
   },
   {
-   "fieldname": "last_name",
-   "fieldtype": "Data",
-   "label": "Name"
-  },
-  {
    "fieldname": "gender",
    "fieldtype": "Link",
    "label": "Gender",
@@ -125,14 +124,14 @@
   {
    "fieldname": "email",
    "fieldtype": "Data",
-   "label": "Uber id",
-   "options": "Email",
-   "search_index": 1
+   "label": "email",
+   "options": "Email"
   },
   {
    "fieldname": "mobile_no",
    "fieldtype": "Data",
    "label": "mobile_no",
+   "options": "Phone",
    "reqd": 1
   },
   {
@@ -355,9 +354,9 @@
   },
   {
    "fieldname": "uber_id_status",
-   "fieldtype": "Data",
+   "fieldtype": "Select",
    "label": "Uber Id Status",
-   "options": "Phone"
+   "options": "PENDING\nBLOCKED\nDONE"
   },
   {
    "fieldname": "aadhar_no",
@@ -486,9 +485,11 @@
    "options": "PENDING\nConverted\nInterested- Think & Say\nInterested- Deposit Issue\nLeft without any update\nNot Interested\nRejected- Uber ID Blocked\nRejected- Document Not Available\nRejected- Driver has LLR\nRejected- BGC Failed\nRejected- Outside Geofence\nRejected- Negative Area\nRejected- Test Drive Fail\nRejected- Bad Bedts\nRejected- Over Age"
   },
   {
+   "default": "0.00",
    "fieldname": "total_paid_amount",
-   "fieldtype": "Data",
+   "fieldtype": "Currency",
    "label": "Total paid amount",
+   "precision": "2",
    "read_only": 1
   },
   {
@@ -510,14 +511,46 @@
    "hidden": 1,
    "label": "Converted",
    "read_only": 1
+  },
+  {
+   "fieldname": "lead_owner",
+   "fieldtype": "Link",
+   "label": "Lead Owner",
+   "options": "User"
+  },
+  {
+   "default": "PENDING",
+   "fieldname": "document_status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Document Status",
+   "options": "PENDING\nPARTIAL\nDONE",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_call_date",
+   "fieldtype": "Date",
+   "label": "Last Call Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "lead_name",
+   "fieldtype": "Data",
+   "label": "Name"
+  },
+  {
+   "fieldname": "uber_id",
+   "fieldtype": "Data",
+   "label": "Uber id",
+   "search_index": 1
   }
  ],
  "grid_page_length": 50,
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-03-15 23:03:41.811513",
- "modified_by": "Administrator",
+ "modified": "2026-03-17 17:29:20.852239",
+ "modified_by": "kapil.rohilla@carrum.co.in",
  "module": "FCRM",
  "name": "CRM Lead",
  "naming_rule": "By \"Naming Series\" field",

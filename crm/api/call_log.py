@@ -74,10 +74,15 @@ def capture_callmatic_webhook():
     call_log.medium = 'Callmatic'
     call_log.direction = data.get("direction")
     call_log.duration = data.get('duration')
-    call_log.start_time = data.get("startDate")
-    call_log.end_time = data.get("endDate")
-
-    call_log.raw = data.get('raw')
+    if data.get("startDate"):
+        call_log.start_time = frappe.utils.get_datetime_str(
+            frappe.utils.get_datetime(data.get("startDate"))
+        )
+    if data.get("endTime"):
+        call_log.end_time = frappe.utils.get_datetime_str(
+            frappe.utils.get_datetime(data.get("endTime"))
+        )
+    call_log.disconnect_raw = data.get('raw')
     
     call_log.save(ignore_permissions=True)
 

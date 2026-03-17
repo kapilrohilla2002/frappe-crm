@@ -47,6 +47,7 @@ LEAD_DATA_FIELDS_LAYOUT = [
 							"uber_id",
 							"uber_id_status",
 							"mobile_no",
+							"document_status"
 						],
 					},
 					{
@@ -88,34 +89,46 @@ LEAD_DATA_FIELDS_LAYOUT = [
 
 # Persistent, non-configurable layout for CRM Lead side panel (code-first)
 LEAD_SIDEPANEL_LAYOUT = [
+	# {
+	# 	"label": "Details",
+	# 	"name": "details_section",
+	# 	"opened": True,
+	# 	"columns": [
+	# 		{
+	# 			"name": "column_details",
+	# 			"fields": [
+	# 				"organization",
+	# 				"website",
+	# 				"territory",
+	# 				"industry",
+	# 				"job_title",
+	# 				"source",
+	# 				"lead_owner",
+	# 			],
+	# 		}
+	# 	],
+	# },
 	{
-		"label": "Details",
-		"name": "details_section",
-		"opened": True,
-		"columns": [
-			{
-				"name": "column_details",
-				"fields": [
-					"organization",
-					"website",
-					"territory",
-					"industry",
-					"job_title",
-					"source",
-					"lead_owner",
-				],
-			}
-		],
-	},
-	{
-		"label": "Person",
+		"label": "Personal Details",
 		"name": "person_section",
 		"opened": True,
 		"columns": [
 			{
 				"name": "column_person",
-				"fields": ["salutation","name", "email", "mobile_no"],
-			}
+				"fields": [
+					"salutation",
+					"lead_name",
+					"email",
+					"mobile_no",
+					"uber_id",
+					"uber_id_status",
+					"address",
+					"preferred_scheme",
+					"aadhar_no",
+					"driving_license_number",
+					"uber_rating",
+				],
+			},
 		],
 	},
 ]
