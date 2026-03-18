@@ -150,12 +150,12 @@ def get_call_log():
     Returns: { "data": [...], "total": int }.
     """
     payload = frappe.request.get_json() or {}
-    print(payload)
+    frappe.logger().info(f"payload: {payload}")
     limit_start = int(payload.pop("limit_start", 0))
     limit_page_length = int(payload.pop("limit_page_length", 20))
     order_by = payload.pop("order_by", None)
     filters = _build_call_log_filters(payload)
-    print(filters)
+    frappe.logger().info(f"filters: {filters}")
     total = frappe.db.count("CRM Call Log", filters=filters)
     data = frappe.get_list(
         "CRM Call Log",
