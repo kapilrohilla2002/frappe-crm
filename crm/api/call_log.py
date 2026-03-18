@@ -118,6 +118,29 @@ def _build_call_log_filters(payload):
     return dict_filters if dict_filters else None
 
 
+def _build_qb_filters_for_count(filters_dict, or_filters_list):
+    """
+    Build a single nested list [cond, "and", ... "and", [or_cond, "or", or_cond, ...]]
+    for frappe.qb.get_query(filters=...) so we don't need or_filters (not in all Frappe versions).
+    """
+    dict_list = [[k, "=", v] for k, v in (filters_dict or {}).items()]
+    if not or_filters_list:
+        return dict_list[0] if len(dict_list) == 1 else dict_list if dict_list else None
+    or_block = [or_filters_list[0]]
+    for c in or_filters_list[1:]:
+        or_block.append("or")
+        or_block.append(c)
+    if not dict_list:
+        return or_block
+    combined = [dict_list[0]]
+    for d in dict_list[1:]:
+        combined.append("and")
+        combined.append(d)
+    combined.append("and")
+    combined.append(or_block)
+    return combined
+
+
 @frappe.whitelist(allow_guest=True)
 def get_call_log():
     """
@@ -138,12 +161,12 @@ def get_call_log():
         or_filters = None
     filters = _build_call_log_filters(payload)
     frappe.logger().info(f"filters: {filters}, or_filters: {or_filters}")
-    # Use qb so or_filters are applied; db.count() does not support or_filters
+    # Single nested filters list (qb.get_query may not support or_filters in all versions)
+    qb_filters = _build_qb_filters_for_count(filters, or_filters)
     total = (
         frappe.qb.get_query(
             "CRM Call Log",
-            filters=filters,
-            or_filters=or_filters,
+            filters=qb_filters,
             fields=Count("*"),
             ignore_permissions=True,
         )
