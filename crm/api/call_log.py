@@ -11,89 +11,88 @@ def getUndisposeCalls() -> list[dict]:
         filters={"status": "disconnected", "telephony_medium": "Tatatel"},
     )
 
+def get_or_create_lead(mobile_no):
+    if not mobile_no:
+        return ""
+    lead_name = frappe.db.get_value("CRM Lead", {"mobile_no": mobile_no}, "name")
+    if lead_name:
+        return lead_name
+    default_status = frappe.db.get_value(
+        "CRM Lead Status", {"type": "Lead"}, "name", order_by="creation asc"
+    )
+    lead = frappe.new_doc("CRM Lead")
+    lead.mobile_no = mobile_no
+    lead.status = default_status or ""
+    lead.flags.ignore_mandatory = True
+    lead.insert(ignore_permissions=True)
+    return lead.name
+
 @frappe.whitelist(allow_guest=True)
 def capture_callmatic_webhook():
+    '''
+        fromNumber: isInbound ? driverPhoneNumber : agentDidNumber,
+        toNumber: isInbound ? agentDidNumber : driverPhoneNumber,
+        status: status,
+        duration: duration,
+        callId: callId,
+        direction: direction,
+        startTime: startTime,
+        endTime: endTime,
+        raw: body
+    '''
     data = frappe.request.get_json()
 
-    directions = {
-        "incoming": {
-            "fromTable": "Leads",
-            "toTable": "Users",
-        },
-        "outgoing": {
-            "fromTable": "Users",
-            "toTable": "Leads",
-        }
-    }
-    direction = directions.get(data.get("direction")) or {}
-    fromTable = direction.get("fromTable") or ""
-    toTable = direction.get("toTable") or ""
-
-    fromNumber = parse_phone_number(data.get("fromNumber")).get("national_number")
-    toNumber = parse_phone_number(data.get("toNumber")).get("national_number")
-
-    def get_or_create_lead(mobile_no):
-        if not mobile_no:
-            return ""
-        lead_name = frappe.db.get_value("CRM Lead", {"mobile_no": mobile_no}, "name")
-        if lead_name:
-            return lead_name
-        default_status = frappe.db.get_value(
-            "CRM Lead Status", {"type": "Lead"}, "name", order_by="creation asc"
+    # fromNumber = parse_phone_number(data.get("fromNumber")).national_number
+    fromNumberRaw = data.get("fromNumber")
+    fromNumber = parse_phone_number(fromNumberRaw).get('national_number')
+    toNumber = parse_phone_number(data.get("toNumber")).get('national_number')
+    status = data.get("status")
+    duration = data.get("duration")
+    callId = data.get("callId")
+    direction = data.get("direction")
+    if data.get("startTime"):
+        startTime = frappe.utils.get_datetime_str(
+            frappe.utils.get_datetime(data.get("startTime"))
         )
-        lead = frappe.new_doc("CRM Lead")
-        lead.mobile_no = mobile_no
-        lead.status = default_status or ""
-        lead.flags.ignore_mandatory = True
-        lead.insert(ignore_permissions=True)
-        return lead.name
 
-    fromId = ""
-    toId = ""
-    agentId = data.get("agentId")
-
-    if fromTable == "Leads":
-        fromId = get_or_create_lead(fromNumber)
-    if toTable == "Leads":
-        toId = get_or_create_lead(toNumber)
-
-    call_log = frappe.new_doc("CRM Call Log")
-    call_log.telephony_medium = "Callmatic"
-    call_log.telephony_id = data.get("callId")
-
-    setattr(call_log, "from", fromNumber)
-    setattr(call_log, "to", toNumber)
-    call_log.status = "Completed"
-    call_log.callmatic_call_status = data.get("status")
-    call_log.medium = "Callmatic"
-    # type: Incoming/Outgoing (doctype field; direction from webhook is incoming/outgoing)
-    call_log.type = {"incoming": "Incoming", "outgoing": "Outgoing"}.get(
-        (data.get("direction") or "").lower(), "Incoming"
-    )
-    call_log.duration = data.get("duration")
-    # Lead in the call: incoming = from (caller), outgoing = to (receiver)
-    call_log.lead_id = fromId if (data.get("direction") or "").lower() == "incoming" else toId
-    if data.get("startDate"):
-        call_log.start_time = frappe.utils.get_datetime_str(
-            frappe.utils.get_datetime(data.get("startDate"))
-        )
     if data.get("endTime"):
-        call_log.end_time = frappe.utils.get_datetime_str(
+        endTime = frappe.utils.get_datetime_str(
             frappe.utils.get_datetime(data.get("endTime"))
         )
-    call_log.disconnect_raw = data.get('raw')
+    raw = data.get("raw")
+
+    leadMobile = None
+    if direction == "INBOUND":
+        leadMobile = fromNumber
+    else:
+        leadMobile = toNumber
+
+    leadId = get_or_create_lead(leadMobile)
+
+    if direction == "INBOUND":
+        direction = "Incoming"
+    else:
+        direction = "Outgoing"
     
-    call_log.save(ignore_permissions=True)
+    # fetch call log by callId 
+    callLog = frappe.db.get_value("CRM Call Log", {"telephony_id": callId}, "name")
+    if callLog:
+        raise Exception("Call log already exists")
 
-
-    if agentId:
-        frappe.db.set_value("CRM Call Log", call_log.name, "owner", agentId)
-        frappe.db.set_value("CRM Call Log", call_log.name, "modified_by", agentId)
-
-
-
-    frappe.db.commit()
-
+    newCallLog = frappe.new_doc("CRM Call Log")
+    newCallLog.telephony_id = callId
+    newCallLog.telephony_medium = "Callmatic"
+    setattr(newCallLog,'from', fromNumber)
+    setattr(newCallLog,'to', toNumber)
+    newCallLog.type = direction
+    newCallLog.status = "Completed"
+    newCallLog.duration = duration
+    newCallLog.lead_id = leadId
+    setattr(newCallLog,'start_time', startTime)
+    setattr(newCallLog,'end_time', endTime)
+    newCallLog.callmatic_call_status = status
+    newCallLog.disconnect_raw = raw
+    newCallLog.save(ignore_permissions=True)
 
     return "success"
 
