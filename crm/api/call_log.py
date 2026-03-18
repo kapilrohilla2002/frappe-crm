@@ -1,6 +1,7 @@
 
 from crm.utils import parse_phone_number
 import frappe
+from frappe.query_builder.functions import Count
 
 def getUndisposeCalls() -> list[dict]:
     """
@@ -99,44 +100,22 @@ def capture_callmatic_webhook():
 
 # Pagination/filter keys expected in request body; not used as doctype filters
 GET_CALL_LOG_PARAMS = {"limit_start", "limit_page_length", "order_by"}
+# Keys used for special filter handling; not plain AND field=value
+GET_CALL_LOG_SPECIAL_KEYS = {"or", "filters"}
 
 
 def _build_call_log_filters(payload):
     """
-    Build filters for CRM Call Log from payload.
-    Supports:
-    - Dict-style: {"owner": "x", "status": "Completed"} -> AND of field=value.
-    - List-style via "or": {"or": [["from", "in", [...]], ["to", "in", [...]]]} -> OR block.
-    - List-style via "filters": {"filters": [["or", ...], ...]} -> exact list passed to Frappe.
-    Combines dict-style conditions with list-style (dict AND list).
+    Build AND filters for CRM Call Log from payload (dict-style only).
+    Supports: {"owner": "x", "status": "Completed", "telephony_medium": "Callmatic"} -> AND of field=value.
+    The "or" key is handled separately in get_call_log and passed as or_filters.
     """
-    list_filters = []
-    if "filters" in payload and isinstance(payload.get("filters"), list):
-        list_filters = payload.pop("filters")
-    elif "or" in payload and isinstance(payload.get("or"), list):
-        or_conds = payload.pop("or")
-        if or_conds:
-            list_filters = [or_conds[0]]
-            for c in or_conds[1:]:
-                list_filters.append("or")
-                list_filters.append(c)
-
-    dict_filters = {k: v for k, v in payload.items() if k not in GET_CALL_LOG_PARAMS}
-    dict_list = [[k, "=", v] for k, v in dict_filters.items()]
-
-    if dict_list and list_filters:
-        # One nested list so Frappe uses _parse_nested_filters: owner AND (from OR to)
-        combined = [dict_list[0]]
-        for d in dict_list[1:]:
-            combined.append("and")
-            combined.append(d)
-        combined.append("and")
-        combined.append(list_filters)
-        return combined
-    if list_filters:
-        # Single OR group: wrap so Frappe parses [cond, "or", cond] via _condition_to_criterion
-        return [list_filters]
-    return dict_list if dict_list else None
+    dict_filters = {
+        k: v
+        for k, v in payload.items()
+        if k not in GET_CALL_LOG_PARAMS and k not in GET_CALL_LOG_SPECIAL_KEYS
+    }
+    return dict_filters if dict_filters else None
 
 
 @frappe.whitelist(allow_guest=True)
@@ -154,12 +133,26 @@ def get_call_log():
     limit_start = int(payload.pop("limit_start", 0))
     limit_page_length = int(payload.pop("limit_page_length", 20))
     order_by = payload.pop("order_by", None)
+    or_filters = payload.pop("or", None)
+    if or_filters is not None and not isinstance(or_filters, list):
+        or_filters = None
     filters = _build_call_log_filters(payload)
-    frappe.logger().info(f"filters: {filters}")
-    total = frappe.db.count("CRM Call Log", filters=filters)
+    frappe.logger().info(f"filters: {filters}, or_filters: {or_filters}")
+    # Use qb so or_filters are applied; db.count() does not support or_filters
+    total = (
+        frappe.qb.get_query(
+            "CRM Call Log",
+            filters=filters,
+            or_filters=or_filters,
+            fields=Count("*"),
+            ignore_permissions=True,
+        )
+        .run()[0][0]
+    )
     data = frappe.get_list(
         "CRM Call Log",
         filters=filters,
+        or_filters=or_filters,
         fields=["*"],
         limit_start=limit_start,
         limit_page_length=limit_page_length,
