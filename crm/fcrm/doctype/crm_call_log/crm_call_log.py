@@ -20,15 +20,14 @@ class CRMCallLog(Document):
 		from frappe.types import DF
 
 		caller: DF.Link | None
+		callmatic_call_status: DF.Data | None
 		connect_raw: DF.JSON | None
 		disconnect_raw: DF.JSON | None
 		disposition: DF.Data | None
 		disposition_raw: DF.JSON | None
-		dummy_call_status: DF.Data | None
 		duration: DF.Duration | None
 		end_time: DF.Datetime | None
-		from_id: DF.Data | None
-		from_table: DF.Data | None
+		lead_id: DF.Link | None
 		links: DF.Table[DynamicLink]
 		medium: DF.Data | None
 		note: DF.Link | None
@@ -41,8 +40,6 @@ class CRMCallLog(Document):
 		telephony_id: DF.Data | None
 		telephony_medium: DF.Literal["Tatatel", "Callmatic", "Manual", "Twilio", "Exotel"]
 		to: DF.Data
-		to_id: DF.Data | None
-		to_table: DF.Data | None
 		type: DF.Literal["Incoming", "Outgoing"]
 	# end: auto-generated types
 

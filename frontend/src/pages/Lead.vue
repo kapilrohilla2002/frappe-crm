@@ -284,7 +284,7 @@ const statuses = computed(() => {
 })
 
 usePageMeta(() => {
-  return { title: title.value, icon: brand.favicon }
+  return { title: props.leadId, icon: brand.favicon }
 })
 
 const tabs = computed(() => {

@@ -31,11 +31,8 @@
   "note",
   "disposition",
   "disconnect_raw",
-  "from_id",
-  "from_table",
-  "to_id",
-  "to_table",
-  "dummy_call_status",
+  "callmatic_call_status",
+  "lead_id",
   "section_break_kebz",
   "links"
  ],
@@ -183,35 +180,21 @@
    "label": "Telephony Id"
   },
   {
-   "fieldname": "from_id",
+   "fieldname": "callmatic_call_status",
    "fieldtype": "Data",
-   "label": "From ID"
+   "label": "callmatic_call_status"
   },
   {
-   "fieldname": "from_table",
-   "fieldtype": "Data",
-   "label": "From Table"
-  },
-  {
-   "fieldname": "to_id",
-   "fieldtype": "Data",
-   "label": "To ID"
-  },
-  {
-   "fieldname": "to_table",
-   "fieldtype": "Data",
-   "label": "To Table"
-  },
-  {
-   "fieldname": "dummy_call_status",
-   "fieldtype": "Data",
-   "label": "dummy call status"
+   "fieldname": "lead_id",
+   "fieldtype": "Link",
+   "label": "lead Id",
+   "options": "CRM Lead"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-03-15 22:27:59.188866",
- "modified_by": "Administrator",
+ "modified": "2026-03-18 15:55:11.948079",
+ "modified_by": "kapil.rohilla@carrum.co.in",
  "module": "FCRM",
  "name": "CRM Call Log",
  "naming_rule": "Expression",
